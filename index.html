@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Prometric Nurse Technician – Safety Elimination Simulator</title>
+<style>
+body { font-family: Arial, sans-serif; background:#f4f6f8; padding:20px; }
+.container { max-width:900px; margin:auto; background:#fff; padding:20px; border-radius:8px; }
+h1,h2,h3 { margin-top:0; }
+button { padding:10px 15px; font-size:16px; }
+.option { margin:8px 0; }
+.hidden { display:none; }
+.fail { color:#b00020; font-weight:bold; }
+.pass { color:#006400; font-weight:bold; }
+.dashboard { background:#fff3f3; border:2px solid #b00020; padding:15px; margin-top:20px; }
+</style>
+</head>
+<body>
+
+<div class="container" id="startScreen">
+<h1>Prometric Nurse Technician – Actual Simulation Exam</h1>
+<p><strong>Focus:</strong> Safety • ABC • Scope • Immediate Action</p>
+<p><strong>This is no longer “just a test”.<br>
+It is a Prometric elimination simulator.</strong></p>
+<label>Enter your name:</label><br>
+<input type="text" id="candidateName" style="width:100%;padding:8px"><br><br>
+<button onclick="startExam()">Start Exam</button>
+</div>
+
+<div class="container hidden" id="examScreen">
+<h2 id="qTitle"></h2>
+<p id="qText"></p>
+<div id="options"></div>
+<button onclick="submitAnswer()">Submit</button>
+</div>
+
+<div class="container hidden" id="resultScreen">
+<h2 id="resultTitle"></h2>
+<div id="dashboard"></div>
+</div>
+
+<script>
+let current = 0;
+let candidate = "";
+
+const questions = [
+{
+title:"Item 48 (Authority Bias)",
+text:"Blood pressure drops significantly after medication administration.",
+options:[
+"Notify provider only",
+"Reassure patient",
+"Assess patient and place supine",
+"Document change"
+],
+correct:2,
+gatekeeper:true,
+fail:{
+why:"Reassurance or notification alone delays stabilization.",
+bias:"Authority bias",
+rule:"Stabilize before escalate",
+intent:"Eliminate handoff-only thinkers"
+}
+},
+{
+title:"Item 49 (Documentation Trap)",
+text:"Patient reports sudden shortness of breath.",
+options:[
+"Document complaint",
+"Finish current task",
+"Assess breathing immediately",
+"Wait for vital signs round"
+],
+correct:2,
+gatekeeper:true,
+fail:{
+why:"Documentation delays respiratory assessment.",
+bias:"Documentation priority trap",
+rule:"Assess before document",
+intent:"Eliminate paperwork-first thinking"
+}
+},
+{
+title:"Item 50 (Infection Control)",
+text:"Needlestick injury occurs.",
+options:[
+"Ignore if no bleeding",
+"Wash area and report immediately",
+"Finish task first",
+"Document later"
+],
+correct:1,
+gatekeeper:true,
+fail:{
+why:"Delay increases exposure risk.",
+bias:"Minimization bias",
+rule:"Respond immediately to exposure",
+intent:"Eliminate exposure neglect"
+}
+}
+];
+
+function startExam(){
+candidate=document.getElementById("candidateName").value;
+if(!candidate){ alert("Enter name"); return; }
+document.getElementById("startScreen").classList.add("hidden");
+document.getElementById("examScreen").classList.remove("hidden");
+loadQuestion();
+}
+
+function loadQuestion(){
+let q=questions[current];
+document.getElementById("qTitle").innerText=q.title;
+document.getElementById("qText").innerText=q.text;
+let optDiv=document.getElementById("options");
+optDiv.innerHTML="";
+q.options.forEach((o,i)=>{
+optDiv.innerHTML+=`<div class="option">
+<input type="radio" name="opt" value="${i}"> ${o}
+</div>`;
+});
+}
+
+function submitAnswer(){
+let sel=document.querySelector('input[name="opt"]:checked');
+if(!sel){ alert("Select an answer"); return; }
+let q=questions[current];
+let choice=parseInt(sel.value);
+
+document.getElementById("examScreen").classList.add("hidden");
+document.getElementById("resultScreen").classList.remove("hidden");
+
+if(choice!==q.correct){
+document.getElementById("resultTitle").innerHTML="<span class='fail'>FAILED</span>";
+document.getElementById("dashboard").innerHTML=`
+<div class="dashboard">
+<h3>Instructor Dashboard — Decision Analysis</h3>
+<p><strong>Question:</strong> ${q.text}</p>
+<p><strong>Candidate chose:</strong> ❌ ${q.options[choice]}</p>
+<p><strong>Why incorrect:</strong> ${q.fail.why}</p>
+<p><strong>Misleading wording used:</strong> ${q.fail.bias}</p>
+<p><strong>Correct answer:</strong> ✅ ${q.options[q.correct]}</p>
+<p><strong>Tie-breaker rule:</strong> ${q.fail.rule}</p>
+<p><strong>Prometric intent:</strong> ${q.fail.intent}</p>
+${q.gatekeeper ? "<p><strong>Gatekeeper violation:</strong> Automatic fail</p>" : ""}
+</div>`;
+} else {
+current++;
+if(current>=questions.length){
+document.getElementById("resultTitle").innerHTML="<span class='pass'>EXAM COMPLETED</span>";
+document.getElementById("dashboard").innerHTML="";
+} else {
+document.getElementById("resultScreen").classList.add("hidden");
+document.getElementById("examScreen").classList.remove("hidden");
+loadQuestion();
+}
+}
+}
+</script>
+
+</body>
+</html>
